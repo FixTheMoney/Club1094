@@ -1,21 +1,56 @@
 @import "tailwindcss";
 
-@theme {
-  --color-bg: #0b0d12;
-  --color-panel: #12151c;
-  --color-line: #232836;
-  --color-muted: #8b93a7;
-  --color-accent: #7c9cff;
-  --color-good: #4ade80;
-  --color-bad: #f87171;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+/* Colors come from the variables below, so they switch with the theme */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-warn: var(--warn);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
 }
 
-html {
+/* Dark theme (default) */
+:root {
   color-scheme: dark;
+  --bg: #0b0d12;
+  --panel: #12151c;
+  --line: #232836;
+  --ink: #e6e9f0;
+  --muted: #8b93a7;
+  --accent: #7c9cff;
+  --good: #4ade80;
+  --bad: #f87171;
+  --warn: #fcd34d;
+}
+
+/* Light theme */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f5f8;
+  --panel: #ffffff;
+  --line: #e2e5ec;
+  --ink: #171a22;
+  --muted: #5d6579;
+  --accent: #3f63e0;
+  --good: #15803d;
+  --bad: #dc2626;
+  --warn: #b45309;
 }
 
 body {
-  background: var(--color-bg);
-  color: #e6e9f0;
+  background: var(--bg);
+  color: var(--ink);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
 }

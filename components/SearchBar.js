@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePrefs } from "./Prefs";
 
 // Google search. Results open in a new tab.
 // Press "/" anywhere on the page to jump to the search box.
 export default function SearchBar() {
+  const { t, lang } = usePrefs();
   const input = useRef(null);
 
   useEffect(() => {
@@ -38,11 +40,13 @@ export default function SearchBar() {
         ref={input}
         type="search"
         name="q"
-        placeholder="Search Google"
-        aria-label="Search Google"
+        placeholder={t("Search Google")}
+        aria-label={t("Search Google")}
         autoComplete="off"
         className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted"
       />
+      {/* Show Google results in the dashboard's language */}
+      <input type="hidden" name="hl" value={lang} />
       <kbd className="hidden shrink-0 rounded border border-line px-1.5 py-0.5 font-mono text-xs text-muted sm:block">/</kbd>
     </form>
   );

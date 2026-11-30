@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { usePrefs } from "./Prefs";
 
 const STORAGE_KEY = "dashboard-custom-tz";
 
@@ -40,10 +41,11 @@ function allZones() {
 }
 
 function Clock({ label, zone, now, localOffset, children }) {
+  const { t, locale } = usePrefs();
   const time = now
     ? now.toLocaleTimeString("en-US", { timeZone: zone, hour: "2-digit", minute: "2-digit", hour12: false })
     : "--:--";
-  const day = now ? now.toLocaleDateString("en-US", { timeZone: zone, weekday: "short", month: "short", day: "numeric" }) : " ";
+  const day = now ? now.toLocaleDateString(locale, { timeZone: zone, weekday: "short", month: "short", day: "numeric" }) : " ";
   const hour = now ? parseInt(now.toLocaleString("en-US", { timeZone: zone, hour: "numeric", hour12: false }), 10) % 24 : 12;
   const isDay = hour >= 6 && hour < 18;
   const off = now ? offsetMinutes(zone, now) : 0;
@@ -52,8 +54,8 @@ function Clock({ label, zone, now, localOffset, children }) {
   return (
     <div className="flex min-w-0 flex-col rounded-xl border border-line bg-bg/60 p-4">
       <div className="flex h-8 items-center justify-between gap-2">
-        {children || <p className="truncate text-sm text-muted">{label}</p>}
-        <span title={isDay ? "Daytime" : "Night"} className="shrink-0 text-sm">
+        {children || <p className="truncate text-sm text-muted">{t(label)}</p>}
+        <span title={t(isDay ? "Daytime" : "Night")} className="shrink-0 text-sm">
           {isDay ? "☀️" : "🌙"}
         </span>
       </div>
@@ -65,7 +67,7 @@ function Clock({ label, zone, now, localOffset, children }) {
           {now && (
             <span className={diff === 0 ? "text-accent" : ""}>
               {" · "}
-              {diff === 0 ? "local" : `${formatOffset(diff)}h`}
+              {diff === 0 ? t("local") : t("{h}h", { h: formatOffset(diff) })}
             </span>
           )}
         </span>
@@ -75,6 +77,7 @@ function Clock({ label, zone, now, localOffset, children }) {
 }
 
 export default function WorldClocks({ zones, defaultCustom }) {
+  const { t } = usePrefs();
   const [now, setNow] = useState(null);
   const [custom, setCustom] = useState(defaultCustom);
   const zoneList = useMemo(allZones, []);
@@ -110,7 +113,7 @@ export default function WorldClocks({ zones, defaultCustom }) {
 
   return (
     <section className="rounded-2xl border border-line bg-panel p-5">
-      <h2 className="mb-4 text-sm font-medium text-muted">World clocks</h2>
+      <h2 className="mb-4 text-sm font-medium text-muted">{t("World clocks")}</h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {zones.map((z) => (
           <Clock key={z.zone} label={z.label} zone={z.zone} now={now} localOffset={localOffset} />
@@ -118,7 +121,7 @@ export default function WorldClocks({ zones, defaultCustom }) {
         <div className="col-span-2 sm:col-span-1">
           <Clock zone={custom} now={now} localOffset={localOffset}>
             <label className="relative min-w-0 flex-1">
-              <span className="sr-only">Choose a time zone</span>
+              <span className="sr-only">{t("Choose a time zone")}</span>
               <select
                 value={custom}
                 onChange={(e) => choose(e.target.value)}

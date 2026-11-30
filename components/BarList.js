@@ -1,7 +1,11 @@
+"use client";
+
 import { formatValue } from "@/lib/format";
+import { usePrefs } from "./Prefs";
 
 // Horizontal bar list — easy to read for ranked categories.
-export default function BarList({ data, format = "number", color = "#7c9cff" }) {
+export default function BarList({ data, format = "number", color = "var(--accent)" }) {
+  const { t } = usePrefs();
   const max = Math.max(...data.map((d) => d.value));
   const total = data.reduce((s, d) => s + d.value, 0);
 
@@ -10,7 +14,7 @@ export default function BarList({ data, format = "number", color = "#7c9cff" }) 
       {data.map((d) => (
         <li key={d.label}>
           <div className="mb-1 flex justify-between text-sm">
-            <span>{d.label}</span>
+            <span>{t(d.label)}</span>
             <span className="tabular-nums text-muted">
               {formatValue(d.value, format)} · {((d.value / total) * 100).toFixed(0)}%
             </span>

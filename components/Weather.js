@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Card from "./Card";
+import { usePrefs } from "./Prefs";
 
 // WMO weather codes → label + emoji (Open-Meteo uses these)
 function describe(code) {
@@ -18,6 +19,7 @@ function describe(code) {
 }
 
 export default function Weather({ location }) {
+  const { t, locale } = usePrefs();
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
 
@@ -33,9 +35,9 @@ export default function Weather({ location }) {
   }, [location.latitude, location.longitude]);
 
   return (
-    <Card title={`Weather · ${location.label}`}>
-      {error && <p className="text-sm text-bad">Couldn&apos;t load the weather.</p>}
-      {!data && !error && <p className="text-sm text-muted">Loading…</p>}
+    <Card title={t("Weather · {place}", { place: t(location.label) })}>
+      {error && <p className="text-sm text-bad">{t("Couldn't load the weather.")}</p>}
+      {!data && !error && <p className="text-sm text-muted">{t("Loading…")}</p>}
       {data && (
         <>
           <div className="flex items-center gap-4">
@@ -43,18 +45,18 @@ export default function Weather({ location }) {
             <div>
               <p className="text-4xl font-semibold">{Math.round(data.current.temperature_2m)}°</p>
               <p className="text-sm text-muted">
-                {describe(data.current.weather_code)[0]} · feels {Math.round(data.current.apparent_temperature)}°
+                {t(describe(data.current.weather_code)[0])} · {t("feels {t}°", { t: Math.round(data.current.apparent_temperature) })}
               </p>
             </div>
           </div>
           <p className="mt-3 text-xs text-muted">
-            Humidity {data.current.relative_humidity_2m}% · Wind {Math.round(data.current.wind_speed_10m)} km/h
+            {t("Humidity {h}% · Wind {w} km/h", { h: data.current.relative_humidity_2m, w: Math.round(data.current.wind_speed_10m) })}
           </p>
           <div className="mt-4 grid grid-cols-5 gap-1 border-t border-line pt-4 text-center text-xs">
             {data.daily.time.map((day, i) => (
               <div key={day}>
                 <p className="text-muted">
-                  {i === 0 ? "Today" : new Date(day + "T00:00").toLocaleDateString(undefined, { weekday: "short" })}
+                  {i === 0 ? t("Today") : new Date(day + "T00:00").toLocaleDateString(locale, { weekday: "short" })}
                 </p>
                 <p className="my-1 text-lg">{describe(data.daily.weather_code[i])[1]}</p>
                 <p>

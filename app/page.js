@@ -4,6 +4,7 @@ import Card from "@/components/Card";
 import Greeting from "@/components/Greeting";
 import WorldClocks from "@/components/WorldClocks";
 import SearchBar from "@/components/SearchBar";
+import BookmarksBar from "@/components/BookmarksBar";
 import Weather from "@/components/Weather";
 import Todos from "@/components/Todos";
 import Links from "@/components/Links";
@@ -13,6 +14,7 @@ import LineChart from "@/components/LineChart";
 import BarList from "@/components/BarList";
 import OrdersTable from "@/components/OrdersTable";
 import { formatValue } from "@/lib/format";
+import { T } from "@/components/Prefs";
 
 // Re-fetch metrics at most once an hour on Vercel
 export const revalidate = 3600;
@@ -22,6 +24,10 @@ export default async function Home() {
   const yearRevenue = m.revenueByMonth.reduce((s, d) => s + d.value, 0);
 
   return (
+    <>
+    {/* ── Bookmarks bar (full width, stays at the top) ── */}
+    <BookmarksBar defaults={config.bookmarks} />
+
     <main className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
       <Greeting name={config.name} />
 
@@ -43,14 +49,16 @@ export default async function Home() {
 
       {/* ── Business metrics ───────────────────────── */}
       <div className="space-y-4">
-        <h2 className="text-lg font-semibold">Business overview</h2>
+        <h2 className="text-lg font-semibold">
+          <T>Business overview</T>
+        </h2>
         <KpiCards kpis={m.kpis} />
 
         <div className="grid gap-4 lg:grid-cols-3">
           <Card
             title="Revenue by month"
             className="lg:col-span-2"
-            action={<span className="text-xs text-muted">{formatValue(yearRevenue, "currency")} this year</span>}
+            action={<span className="text-xs text-muted"><T vars={{ amount: formatValue(yearRevenue, "currency") }}>{"{amount} this year"}</T></span>}
           >
             <LineChart data={m.revenueByMonth} format="currency" />
           </Card>
@@ -61,7 +69,7 @@ export default async function Home() {
 
         <div className="grid gap-4 lg:grid-cols-3">
           <Card title="Active users" className="lg:col-span-1">
-            <LineChart data={m.usersByMonth} color="#4ade80" height={260} />
+            <LineChart data={m.usersByMonth} color="var(--good)" height={260} />
           </Card>
           <Card title="Recent orders" className="lg:col-span-2">
             <OrdersTable orders={m.recentOrders} />
@@ -70,8 +78,9 @@ export default async function Home() {
       </div>
 
       <footer className="pb-4 text-center text-xs text-muted">
-        Weather by Open-Meteo · Edit <code>lib/config.js</code> and <code>lib/metrics.js</code> to customize
+        <T>Weather by Open-Meteo · Edit lib/config.js and lib/metrics.js to customize</T>
       </footer>
     </main>
+    </>
   );
 }

@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { formatValue } from "@/lib/format";
+import { usePrefs } from "./Prefs";
 
 // Dependency-free SVG area/line chart. data = [{ label, value }]
 // It measures its own width so text stays a readable size on any screen.
-export default function LineChart({ data, format = "number", color = "#7c9cff", height = 220 }) {
+export default function LineChart({ data, format = "number", color = "var(--accent)", height = 220 }) {
+  const { t } = usePrefs();
   const ref = useRef(null);
   const [W, setW] = useState(640);
 
@@ -31,39 +33,39 @@ export default function LineChart({ data, format = "number", color = "#7c9cff", 
   const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1].map((t) => t * max);
   // On narrow screens show every other month label
   const labelEvery = innerW / data.length < 34 ? 2 : 1;
-  const gradId = `grad-${color.replace("#", "")}`;
+  const gradId = "grad-" + color.replace(/[^a-z0-9]/gi, "");
 
   return (
     <div ref={ref} className="w-full min-w-0 overflow-hidden">
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="block" role="img">
       <defs>
         <linearGradient id={gradId} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity="0.35" />
-          <stop offset="100%" stopColor={color} stopOpacity="0" />
+          <stop offset="0%" style={{ stopColor: color, stopOpacity: 0.35 }} />
+          <stop offset="100%" style={{ stopColor: color, stopOpacity: 0 }} />
         </linearGradient>
       </defs>
 
       {ticks.map((t) => (
         <g key={t}>
-          <line x1={pad.left} x2={W - pad.right} y1={y(t)} y2={y(t)} stroke="#232836" />
-          <text x={pad.left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize="11" fill="#8b93a7">
+          <line x1={pad.left} x2={W - pad.right} y1={y(t)} y2={y(t)} style={{ stroke: "var(--line)" }} />
+          <text x={pad.left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize="11" style={{ fill: "var(--muted)" }}>
             {formatValue(t, format === "currency" ? "compact" : format)}
           </text>
         </g>
       ))}
 
       {data.map((d, i) => i % labelEvery === 0 && (
-        <text key={d.label} x={x(i)} y={H - 6} textAnchor="middle" fontSize="11" fill="#8b93a7">
-          {d.label}
+        <text key={d.label} x={x(i)} y={H - 6} textAnchor="middle" fontSize="11" style={{ fill: "var(--muted)" }}>
+          {t(d.label)}
         </text>
       ))}
 
       <path d={area} fill={`url(#${gradId})`} />
-      <path d={line} fill="none" stroke={color} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+      <path d={line} fill="none" style={{ stroke: color }} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
 
       {data.map((d, i) => (
-        <circle key={d.label} cx={x(i)} cy={y(d.value)} r="3.5" fill="#12151c" stroke={color} strokeWidth="2">
-          <title>{`${d.label}: ${formatValue(d.value, format)}`}</title>
+        <circle key={d.label} cx={x(i)} cy={y(d.value)} r="3.5" style={{ fill: "var(--panel)", stroke: color }} strokeWidth="2">
+          <title>{`${t(d.label)}: ${formatValue(d.value, format)}`}</title>
         </circle>
       ))}
     </svg>

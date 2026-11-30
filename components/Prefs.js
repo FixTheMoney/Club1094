@@ -60,30 +60,32 @@ export function T({ children, vars }) {
   return t(children, vars);
 }
 
-// EN/JA switch + light/dark button
+// Language button + light/dark button.
+// Each button shows what it switches to: "日本語" while in English, "EN" while in Japanese.
 export function PrefsToggles() {
   const { lang, setLang, theme, toggleTheme, t } = usePrefs();
-  const seg = (active) =>
-    `h-8 rounded-md px-2.5 text-xs font-medium transition-colors ${
-      active ? "bg-accent text-bg" : "text-muted hover:text-ink"
-    }`;
+  const btn =
+    "flex h-9 items-center justify-center rounded-lg border border-line bg-panel text-muted transition-colors hover:border-accent hover:text-accent";
+  const toJa = lang === "en";
 
   return (
-    <div className="flex items-center gap-2">
-      <div role="group" aria-label={t("Language")} className="flex rounded-lg border border-line bg-panel p-0.5">
-        <button type="button" onClick={() => setLang("en")} aria-pressed={lang === "en"} className={seg(lang === "en")}>
-          EN
-        </button>
-        <button type="button" onClick={() => setLang("ja")} aria-pressed={lang === "ja"} lang="ja" className={seg(lang === "ja")}>
-          日本語
-        </button>
-      </div>
+    <div className="flex shrink-0 items-center gap-2">
+      <button
+        type="button"
+        onClick={() => setLang(toJa ? "ja" : "en")}
+        title={toJa ? "日本語に切り替え" : "Switch to English"}
+        aria-label={toJa ? "日本語に切り替え" : "Switch to English"}
+        lang={toJa ? "ja" : "en"}
+        className={`${btn} min-w-9 px-2.5 text-xs font-medium`}
+      >
+        {toJa ? "日本語" : "EN"}
+      </button>
       <button
         type="button"
         onClick={toggleTheme}
         title={t(theme === "dark" ? "Switch to light mode" : "Switch to dark mode")}
         aria-label={t(theme === "dark" ? "Switch to light mode" : "Switch to dark mode")}
-        className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-panel text-muted hover:border-accent hover:text-accent"
+        className={`${btn} w-9`}
       >
         {theme === "dark" ? (
           // sun

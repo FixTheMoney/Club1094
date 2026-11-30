@@ -17,26 +17,28 @@ export default function Greeting({ name }) {
 
   useEffect(() => {
     setNow(new Date());
-    const id = setInterval(() => setNow(new Date()), 1000);
+    const id = setInterval(() => setNow(new Date()), 30000);
     return () => clearInterval(id);
   }, []);
 
+  const full = t("{greeting}, {name}", { greeting: t(now ? greetingFor(now.getHours()) : "Hello"), name: "\u0000" });
+  const [before, rest = ""] = full.split("\u0000");
+  const after = name + rest;
+
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4">
-      <div>
+    <header className="flex items-start justify-between gap-4 sm:items-center">
+      <div className="min-w-0">
         <p className="text-sm text-muted">
           {now ? now.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" }) : " "}
         </p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight">
-          {t("{greeting}, {name}", { greeting: t(now ? greetingFor(now.getHours()) : "Hello"), name })}
+          {/* Wrap only between the greeting and the name, never inside a word */}
+          <span className="whitespace-nowrap">{before}</span>
+          <wbr />
+          <span className="whitespace-nowrap">{after}</span>
         </h1>
       </div>
-      <div className="flex flex-col items-start gap-3 sm:items-end">
-        <PrefsToggles />
-        <p className="font-mono text-4xl tabular-nums text-accent">
-          {now ? now.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "--:--:--"}
-        </p>
-      </div>
+      <PrefsToggles />
     </header>
   );
 }

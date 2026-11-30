@@ -2,6 +2,8 @@ import { config } from "@/lib/config";
 import { getMetrics } from "@/lib/metrics";
 import Card from "@/components/Card";
 import Greeting from "@/components/Greeting";
+import WorldClocks from "@/components/WorldClocks";
+import SearchBar from "@/components/SearchBar";
 import Weather from "@/components/Weather";
 import Todos from "@/components/Todos";
 import Links from "@/components/Links";
@@ -22,6 +24,12 @@ export default async function Home() {
   return (
     <main className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
       <Greeting name={config.name} />
+
+      {/* ── Search ─────────────────────────────────── */}
+      <SearchBar />
+
+      {/* ── World clocks ───────────────────────────── */}
+      <WorldClocks zones={config.timeZones} defaultCustom={config.customTimeZone} />
 
       {/* ── Personal hub ───────────────────────────── */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

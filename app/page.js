@@ -35,13 +35,15 @@ export default async function Home() {
       <SearchBar />
 
       {/* ── World clocks ───────────────────────────── */}
-      <WorldClocks zones={config.timeZones} defaultCustom={config.customTimeZone} />
+      <WorldClocks cities={config.cities} defaultCustom={config.customCity} />
 
       {/* ── Personal hub ───────────────────────────── */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <Weather location={config.location} />
+      {/* ── Weather (full row) ─────────────────────── */}
+      <Weather cities={config.cities} defaultCustom={config.customCity} />
+
+      <div className="grid gap-4 md:grid-cols-2">
         <Todos />
-        <div className="space-y-4 md:col-span-2 lg:col-span-1">
+        <div className="space-y-4">
           <Links links={config.links} />
           {config.githubUsername && <GitHubActivity username={config.githubUsername} />}
         </div>

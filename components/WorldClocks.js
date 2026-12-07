@@ -28,12 +28,24 @@ function formatOffset(mins) {
   return `${sign}${h}${m ? ":" + String(m).padStart(2, "0") : ""}`;
 }
 
+function tzName(zone, date, locale) {
+  try {
+    return new Intl.DateTimeFormat(locale, { timeZone: zone, timeZoneName: "long" })
+      .formatToParts(date)
+      .find((p) => p.type === "timeZoneName").value;
+  } catch {
+    return zone;
+  }
+}
+
 function Clock({ city, now, localOffset, header }) {
   const { t, locale } = usePrefs();
   const zone = city.timezone;
   const time = now
     ? now.toLocaleTimeString("en-US", { timeZone: zone, hour: "2-digit", minute: "2-digit", hour12: false })
     : "--:--";
+  // Full zone name in the page language, e.g. "Pacific Standard Time" / "太平洋標準時"
+  const zoneName = now ? tzName(zone, now, locale) : "\u00a0";
   const day = now ? now.toLocaleDateString(locale, { timeZone: zone, weekday: "short", month: "short", day: "numeric" }) : " ";
   const hour = now ? parseInt(now.toLocaleString("en-US", { timeZone: zone, hour: "numeric", hour12: false }), 10) % 24 : 12;
   const isDay = hour >= 6 && hour < 18;
@@ -49,7 +61,10 @@ function Clock({ city, now, localOffset, header }) {
         </span>
       </div>
       <p className="mt-2 font-mono text-3xl tabular-nums tracking-tight">{time}</p>
-      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 text-xs text-muted">
+      <p className="mt-1 mb-1 line-clamp-2 text-xs text-ink/80" title={zoneName}>
+        {zoneName}
+      </p>
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 text-xs text-muted">
         <span>{day}</span>
         <span className="whitespace-nowrap">
           UTC{formatOffset(off)}

@@ -214,6 +214,8 @@ export default function BookmarksBar({ defaults }) {
             >
               <a
                 href={b.url}
+                target="_blank"
+                rel="noreferrer"
                 title={`${b.label}\n${b.url}`}
                 onClick={(e) => {
                   if (editMode) {
@@ -280,9 +282,6 @@ export default function BookmarksBar({ defaults }) {
           <button role="menuitem" onClick={() => setEditing(menu.index)} className="block w-full px-3 py-1.5 text-left hover:bg-bg">
             {t("Edit…")}
           </button>
-          <a role="menuitem" href={items[menu.index]?.url} target="_blank" rel="noreferrer" className="block px-3 py-1.5 hover:bg-bg">
-            {t("Open in new tab")}
-          </a>
           <button role="menuitem" onClick={() => remove(menu.index)} className="block w-full px-3 py-1.5 text-left text-bad hover:bg-bg">
             {t("Delete")}
           </button>
